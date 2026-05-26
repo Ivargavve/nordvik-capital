@@ -1,6 +1,6 @@
 import type { Stock } from '../../types/market'
 import type { MarketPhase } from '../../hooks/useSimulatedClock'
-import { MOCK_DAY, MOCK_TOTAL_DAYS, MOCK_SCORE, MOCK_SCORE_LABEL, STARTING_AUM, PLAYER_NAME } from '../../mocks/gameState'
+import { MOCK_SCORE, MOCK_SCORE_LABEL, STARTING_AUM, PLAYER_NAME } from '../../mocks/gameState'
 import { Tip } from '../ui/Tip'
 
 interface Props {
@@ -9,7 +9,8 @@ interface Props {
   totalAum: number
   timeStr: string
   phase: MarketPhase
-  connected: boolean
+  currentDay: number
+  totalDays: number
 }
 
 const PHASE_DOT_COLOR: Record<MarketPhase, string> = {
@@ -47,7 +48,7 @@ function Divider() {
   return <div className="w-px h-5 mx-3" style={{ backgroundColor: 'var(--border-subtle)' }} />
 }
 
-export function TopBar({ stocks, latestPrices, totalAum, timeStr, phase, connected }: Props) {
+export function TopBar({ stocks, latestPrices, totalAum, timeStr, phase, currentDay, totalDays }: Props) {
   const nrdx30Change = (() => {
     if (stocks.length === 0) return 0
     const totalStarting = stocks.reduce((sum, s) => sum + s.startingPrice, 0)
@@ -97,7 +98,7 @@ export function TopBar({ stocks, latestPrices, totalAum, timeStr, phase, connect
         <div className="flex flex-col items-start cursor-default">
           <span className="text-[9px] uppercase tracking-widest" style={{ color: 'var(--text-muted)' }}>Day</span>
           <span className="text-xs font-semibold mono leading-tight" style={{ color: 'var(--text-primary)' }}>
-            {MOCK_DAY} / {MOCK_TOTAL_DAYS}
+            {currentDay === 0 ? '— / ' + totalDays : `${currentDay} / ${totalDays}`}
           </span>
         </div>
       </Tip>
@@ -160,16 +161,10 @@ export function TopBar({ stocks, latestPrices, totalAum, timeStr, phase, connect
 
       {/* Player identity */}
       <Tip text={`You are playing as CIO of ${PLAYER_NAME}.\nYour trades appear in the blotter as "${PLAYER_NAME}".`}>
-        <div className="flex flex-col items-end cursor-default mr-3">
-          <span className="text-[9px] uppercase tracking-widest" style={{ color: 'var(--text-muted)' }}>CIO</span>
-          <span className="text-[10px] font-semibold mono" style={{ color: 'var(--green-500)' }}>{PLAYER_NAME}</span>
+        <div className="flex items-center gap-2 cursor-default">
+          <span className="text-xs uppercase tracking-widest" style={{ color: 'var(--text-muted)' }}>CIO</span>
+          <span className="text-sm font-semibold mono" style={{ color: 'var(--text-primary)' }}>{PLAYER_NAME}</span>
         </div>
-      </Tip>
-
-      {/* Connection dot */}
-      <Tip text={connected ? 'Price feed connected — receiving live tick data.' : 'Price feed offline — prices are not updating.'}>
-        <span className="w-1.5 h-1.5 rounded-full cursor-default"
-          style={{ backgroundColor: connected ? 'var(--green-500)' : 'var(--color-negative)' }} />
       </Tip>
     </header>
   )

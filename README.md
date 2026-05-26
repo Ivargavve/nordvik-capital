@@ -6,6 +6,32 @@ Built to develop Spring Boot experience and real finance intuition. Every mechan
 
 ---
 
+## What and Why
+
+### The core idea
+
+The NRDX30 is a passive benchmark index — it just holds all 8 stocks equally and goes wherever the market goes. Your job is to beat it through active management: timing trades, rotating between sectors, exploiting news events, and managing risk within each fund's legal mandate.
+
+This is exactly the value proposition of a real hedge fund. If an active manager can't beat a passive index, there's no reason for investors to pay the 2% management fee and 20% performance fee ("2-and-20") that hedge funds typically charge. Your score is the implicit measure of whether you're worth that fee.
+
+### Why three funds with different mandates?
+
+Real hedge funds operate under regulatory and investor-agreed constraints on what they can hold. The Growth Fund must stay mostly in equities and can't touch defensive utilities. The Income Fund must hold low-volatility stocks and keep cash on hand. Breaching these mandates isn't just a slap on the wrist — it's a legal and reputational failure, hence the compliance fines.
+
+### Why does trade efficiency matter?
+
+When you move a position between two of your own funds instead of selling to the market and rebuying (an **internal cross trade**), you avoid paying market commissions twice and don't move the market price against yourself. Real fund managers are evaluated partly on transaction cost analysis (TCA) — how much alpha they gave away in friction.
+
+### Why reconciliation?
+
+Every real fund has a custodian (a third-party bank that holds the assets). At end of day the custodian's records and your internal records must match exactly. Breaks — mismatches from partial fills, corporate actions, or rounding — must be investigated and resolved. This is unglamorous back-office work, but a fund that can't reconcile its books can't be audited and can't report NAV to investors.
+
+### The learning goal
+
+Every mechanic in this game has a real-world counterpart. Playing it builds intuition for how institutional asset management actually works — not just "buy low sell high", but the operational, compliance, and cost infrastructure that separates a professional fund from a retail brokerage account.
+
+---
+
 ## Stack
 
 | Layer | Technology |

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { PriceHistoryPoint, PriceTick, Stock } from './types/market'
 import type { BlotterEntry, TradeIntent } from './types/portfolio'
-import { fetchPriceHistory, fetchStocks } from './services/api'
+import { fetchGameState, fetchPriceHistory, fetchStocks, startGame } from './services/api'
+import type { GameState } from './services/api'
 import { usePriceFeed } from './hooks/usePriceFeed'
 import { useSimulatedClock } from './hooks/useSimulatedClock'
 import { usePortfolioState } from './hooks/usePortfolioState'
@@ -10,6 +11,7 @@ import { MarketOverview } from './components/MarketOverview/MarketOverview'
 import { TradeBlotter } from './components/Blotter/TradeBlotter'
 import { PortfolioPanel } from './components/Portfolio/PortfolioPanel'
 import { TradeDrawer } from './components/Trade/TradeDrawer'
+import { TutorialModal } from './components/Tutorial/TutorialModal'
 import { MOCK_BLOTTER } from './mocks/gameState'
 
 export default function App() {
@@ -19,19 +21,33 @@ export default function App() {
   const [blotter, setBlotter]         = useState<BlotterEntry[]>(MOCK_BLOTTER)
   const [tradeIntent, setTradeIntent] = useState<TradeIntent | null>(null)
   const [loading, setLoading]         = useState(true)
+  const [gameState, setGameState]     = useState<GameState | null>(null)
+  const [startingGame, setStartingGame] = useState(false)
 
   const clock     = useSimulatedClock()
   const portfolio = usePortfolioState(latestPrices)
 
   useEffect(() => {
-    fetchStocks().then(async (data) => {
-      setStocks(data)
-      const entries = await Promise.all(
-        data.map(async (s) => [s.ticker, await fetchPriceHistory(s.ticker)] as const)
-      )
-      setHistories(Object.fromEntries(entries))
-      setLoading(false)
-    })
+    Promise.all([
+      fetchStocks().then(async (data) => {
+        setStocks(data)
+        const entries = await Promise.all(
+          data.map(async (s) => [s.ticker, await fetchPriceHistory(s.ticker)] as const)
+        )
+        setHistories(Object.fromEntries(entries))
+      }),
+      fetchGameState().then(setGameState),
+    ]).finally(() => setLoading(false))
+  }, [])
+
+  const handleStart = useCallback(async () => {
+    setStartingGame(true)
+    try {
+      const state = await startGame()
+      setGameState(state)
+    } finally {
+      setStartingGame(false)
+    }
   }, [])
 
   const onTick = useCallback((ticks: PriceTick[]) => {
@@ -44,6 +60,8 @@ export default function App() {
 
   const { connected } = usePriceFeed(onTick)
 
+  const showTutorial = !loading && gameState !== null && gameState.currentDay === 0
+
   return (
     <div
       className="flex flex-col"
@@ -55,8 +73,13 @@ export default function App() {
         totalAum={portfolio.totalAum}
         timeStr={clock.timeStr}
         phase={clock.phase}
-        connected={connected}
+        currentDay={gameState?.currentDay ?? 0}
+        totalDays={gameState?.totalDays ?? 30}
       />
+
+      {showTutorial && (
+        <TutorialModal onStart={handleStart} loading={startingGame} />
+      )}
 
       {/* Main area */}
       <div className="flex flex-1 overflow-hidden">
