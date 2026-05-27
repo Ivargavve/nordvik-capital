@@ -16,15 +16,15 @@ const BOT_COLOR: Record<string, string> = {
 const BOT_TIP: Record<string, string> = {
   'Apex Momentum Fund':   'Momentum strategy.\nBuys when a stock is up >2% over the last 10 ticks.\nSells when down >2%. Fires every 5 seconds.',
   'Fjord Value Partners': 'Mean-reversion strategy.\nBuys when price is >5% below its 50-tick moving average.\nSells when >5% above. Fires every 5 seconds.',
-  'Retail Flow':          'Retail noise — random small trades simulating\nindividual investor activity. No strategy.',
+  'Retail Flow':          'Retail noise: random small trades simulating\nindividual investor activity. No strategy.',
   'Northgate Arb Desk':   'Arbitrage desk.\nExploits internal cross reference prices that deviate\n>0.5% from current market price. Fires every 5 seconds.',
 }
 
 export function TradeBlotter({ entries }: Props) {
-  const bottomRef = useRef<HTMLDivElement>(null)
+  const topRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+    topRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [entries.length])
 
   return (
@@ -47,16 +47,16 @@ export function TradeBlotter({ entries }: Props) {
 
       {/* Feed */}
       <div className="flex-1 overflow-y-auto">
+        <div ref={topRef} />
         {entries.length === 0 ? (
           <div className="flex items-center justify-center h-24 text-xs" style={{ color: 'var(--text-muted)' }}>
             Waiting for market activity...
           </div>
         ) : (
-          [...entries].reverse().map((entry) => (
+          entries.map((entry) => (
             <BlotterRow key={entry.id} entry={entry} />
           ))
         )}
-        <div ref={bottomRef} />
       </div>
     </aside>
   )
@@ -80,8 +80,8 @@ function BlotterRow({ entry }: { entry: BlotterEntry }) {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">
           <Tip text={isBuy
-            ? `Executed buy — shares purchased and added to position.`
-            : `Executed sell — shares sold and removed from position.`}>
+            ? `Executed buy. Shares purchased and added to position.`
+            : `Executed sell. Shares sold and removed from position.`}>
             <span className="text-[10px] font-bold mono px-1 rounded cursor-default"
               style={{
                 color: isBuy ? 'var(--green-500)' : 'var(--color-negative)',

@@ -22,7 +22,7 @@ const FUNDS = [
     name: 'Balanced Fund',
     aum: '12,000,000 SEK',
     color: 'var(--color-warning)',
-    rules: ['40–70% equities', 'Max 20% per stock', 'Max 25% per sector', 'Min 10% cash'],
+    rules: ['40-70% equities', 'Max 20% per stock', 'Max 25% per sector', 'Min 10% cash'],
   },
 ]
 
@@ -93,7 +93,7 @@ export function TutorialModal({ onStart, loading }: Props) {
                 <p className="text-xs font-semibold uppercase tracking-widest mb-2" style={{ color: 'var(--text-muted)' }}>Your mission</p>
                 <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                   Over <strong style={{ color: 'var(--text-primary)' }}>30 trading days</strong>, grow your AUM and beat
-                  the <strong style={{ color: 'var(--sky-400)' }}>NRDX30</strong> — the equal-weighted benchmark
+                  the <strong style={{ color: 'var(--sky-400)' }}>NRDX30</strong>, the equal-weighted benchmark
                   index of all 8 stocks in the universe. A passive index just holds everything. You don't.
                   Your edge comes from active decisions: timing, sector rotation, and exploiting news.
                 </p>
@@ -204,9 +204,9 @@ export function TutorialModal({ onStart, loading }: Props) {
               <div className="grid grid-cols-5 gap-2">
                 {[
                   { label: 'EXCELLENT', min: '150+',   color: 'var(--green-400)' },
-                  { label: 'GOOD',      min: '100–150', color: 'var(--green-500)' },
-                  { label: 'AVERAGE',   min: '50–100',  color: 'var(--color-warning)' },
-                  { label: 'POOR',      min: '0–50',    color: 'var(--color-negative)' },
+                  { label: 'GOOD',      min: '100-150', color: 'var(--green-500)' },
+                  { label: 'AVERAGE',   min: '50-100',  color: 'var(--color-warning)' },
+                  { label: 'POOR',      min: '0-50',    color: 'var(--color-negative)' },
                   { label: 'CRITICAL',  min: 'below 0', color: 'var(--color-negative)' },
                 ].map((r) => (
                   <div
@@ -260,7 +260,7 @@ export function TutorialModal({ onStart, loading }: Props) {
                 cursor: loading ? 'not-allowed' : 'pointer',
               }}
             >
-              {loading ? 'Starting…' : 'Start Trading — Day 1'}
+              {loading ? 'Starting...' : 'Start Trading: Day 1'}
             </button>
           )}
         </div>

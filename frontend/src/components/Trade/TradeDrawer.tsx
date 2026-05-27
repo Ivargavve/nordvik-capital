@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { ComputedFund } from '../../types/portfolio'
 import type { TradeIntent } from '../../types/portfolio'
 import type { Stock } from '../../types/market'
+import { submitTrade, type TradeError } from '../../services/api'
 
 interface Props {
   intent: TradeIntent | null
@@ -9,24 +10,28 @@ interface Props {
   stocks: Stock[]
   funds: ComputedFund[]
   latestPrices: Record<string, number>
+  onTradeSuccess: () => void
 }
 
 const COMMISSION_RATE = 0.0015
 
-export function TradeDrawer({ intent, onClose, stocks, funds, latestPrices }: Props) {
+export function TradeDrawer({ intent, onClose, stocks, funds, latestPrices, onTradeSuccess }: Props) {
   const [direction, setDirection] = useState<'BUY' | 'SELL'>('BUY')
   const [selectedFund, setSelectedFund] = useState<string>('GROWTH')
   const [selectedTicker, setSelectedTicker] = useState<string>('NTEK')
   const [quantity, setQuantity] = useState<string>('100')
   const [orderType, setOrderType] = useState<'MARKET' | 'LIMIT'>('MARKET')
   const [limitPrice, setLimitPrice] = useState<string>('')
+  const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     if (intent) {
       setDirection(intent.direction)
       setSelectedTicker(intent.ticker)
       setSubmitted(false)
+      setError(null)
     }
   }, [intent])
 
@@ -39,17 +44,33 @@ export function TradeDrawer({ intent, onClose, stocks, funds, latestPrices }: Pr
   const fund = funds.find(f => f.id === selectedFund)
   const availableCash = fund?.cash ?? 0
   const cashSufficient = direction === 'SELL' || totalCost <= availableCash
+  const canSubmit = cashSufficient && qty > 0 && !submitting && !submitted
 
-  // Simple mock compliance check
-  const complianceOk = cashSufficient
-
-  function handleSubmit() {
-    if (!complianceOk) return
-    setSubmitted(true)
-    setTimeout(() => {
-      setSubmitted(false)
-      onClose()
-    }, 1500)
+  async function handleSubmit() {
+    if (!canSubmit) return
+    setSubmitting(true)
+    setError(null)
+    try {
+      await submitTrade({
+        fundId: selectedFund as 'GROWTH' | 'INCOME' | 'BALANCED',
+        ticker: selectedTicker,
+        direction,
+        quantity: qty,
+        orderType,
+        limitPrice: orderType === 'LIMIT' ? parseFloat(limitPrice) : undefined,
+      })
+      setSubmitted(true)
+      onTradeSuccess()
+      setTimeout(() => {
+        setSubmitted(false)
+        onClose()
+      }, 1500)
+    } catch (err: unknown) {
+      const tradeErr = (err as { tradeError?: TradeError }).tradeError
+      setError(tradeErr ? tradeErr.violations[0] : 'Order rejected')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   if (!intent) return null
@@ -96,7 +117,7 @@ export function TradeDrawer({ intent, onClose, stocks, funds, latestPrices }: Pr
             {(['BUY', 'SELL'] as const).map((d) => (
               <button
                 key={d}
-                onClick={() => setDirection(d)}
+                onClick={() => { setDirection(d); setError(null) }}
                 className="flex-1 py-2 text-xs font-bold mono tracking-wider transition-colors"
                 style={{
                   background: direction === d
@@ -118,7 +139,7 @@ export function TradeDrawer({ intent, onClose, stocks, funds, latestPrices }: Pr
             <select value={selectedTicker} onChange={e => setSelectedTicker(e.target.value)} style={selectStyle}>
               {stocks.map(s => (
                 <option key={s.ticker} value={s.ticker}>
-                  {s.ticker} — {s.name}
+                  {s.ticker}: {s.name}
                 </option>
               ))}
             </select>
@@ -209,16 +230,23 @@ export function TradeDrawer({ intent, onClose, stocks, funds, latestPrices }: Pr
               )}
             </div>
 
-            {/* Compliance */}
-            <div className="flex items-center gap-1.5 pt-1">
-              <span
-                className="w-2 h-2 rounded-full"
-                style={{ backgroundColor: complianceOk ? 'var(--color-positive)' : 'var(--color-negative)' }}
-              />
-              <span className="text-[10px] mono" style={{ color: complianceOk ? 'var(--color-positive)' : 'var(--color-negative)' }}>
-                {complianceOk ? 'Compliance check passed' : 'Insufficient cash for this order'}
-              </span>
-            </div>
+            {/* Compliance / error feedback */}
+            {error ? (
+              <div className="flex items-start gap-1.5 pt-1">
+                <span className="w-2 h-2 rounded-full mt-0.5 flex-shrink-0" style={{ backgroundColor: 'var(--color-negative)' }} />
+                <span className="text-[10px] mono" style={{ color: 'var(--color-negative)' }}>{error}</span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1.5 pt-1">
+                <span
+                  className="w-2 h-2 rounded-full"
+                  style={{ backgroundColor: cashSufficient ? 'var(--color-positive)' : 'var(--color-negative)' }}
+                />
+                <span className="text-[10px] mono" style={{ color: cashSufficient ? 'var(--color-positive)' : 'var(--color-negative)' }}>
+                  {cashSufficient ? 'Pre-flight check passed' : 'Insufficient cash for this order'}
+                </span>
+              </div>
+            )}
           </div>
         </div>
 
@@ -226,19 +254,19 @@ export function TradeDrawer({ intent, onClose, stocks, funds, latestPrices }: Pr
         <div className="px-4 py-3 flex-shrink-0 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
           <button
             onClick={handleSubmit}
-            disabled={!complianceOk || submitted || qty === 0}
+            disabled={!canSubmit || submitted}
             className="w-full py-2.5 rounded text-sm font-bold mono tracking-wider transition-all"
             style={{
               background: submitted
                 ? 'var(--color-positive-dim)'
-                : complianceOk && qty > 0
+                : canSubmit
                 ? (direction === 'BUY' ? 'var(--green-600)' : 'var(--color-negative)')
                 : 'var(--bg-surface-3)',
-              color: submitted ? 'var(--color-positive)' : complianceOk && qty > 0 ? '#fff' : 'var(--text-muted)',
-              cursor: complianceOk && qty > 0 ? 'pointer' : 'not-allowed',
+              color: submitted ? 'var(--color-positive)' : canSubmit ? '#fff' : 'var(--text-muted)',
+              cursor: canSubmit ? 'pointer' : 'not-allowed',
             }}
           >
-            {submitted ? '✓ ORDER SUBMITTED' : `SUBMIT ${direction} ORDER`}
+            {submitted ? '✓ ORDER SUBMITTED' : submitting ? 'SUBMITTING...' : `SUBMIT ${direction} ORDER`}
           </button>
           {orderType === 'LIMIT' && (
             <p className="text-[9px] text-center mt-1.5" style={{ color: 'var(--text-muted)' }}>

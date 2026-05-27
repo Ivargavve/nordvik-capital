@@ -2,8 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { Client } from '@stomp/stompjs'
 import SockJS from 'sockjs-client'
 import type { PriceTick } from '../types/market'
+import type { BlotterEntry } from '../types/portfolio'
 
-export function usePriceFeed(onTick: (ticks: PriceTick[]) => void) {
+export function usePriceFeed(
+  onTick: (ticks: PriceTick[]) => void,
+  onTrade?: (entry: BlotterEntry) => void,
+) {
   const [connected, setConnected] = useState(false)
   const clientRef = useRef<Client | null>(null)
 
@@ -17,6 +21,10 @@ export function usePriceFeed(onTick: (ticks: PriceTick[]) => void) {
           const ticks: PriceTick[] = JSON.parse(message.body)
           onTick(ticks)
         })
+        client.subscribe('/topic/trades', (message) => {
+          const trade = JSON.parse(message.body) as BlotterEntry
+          onTrade?.(trade)
+        })
       },
       onDisconnect: () => setConnected(false),
     })
@@ -25,7 +33,7 @@ export function usePriceFeed(onTick: (ticks: PriceTick[]) => void) {
     clientRef.current = client
 
     return () => { client.deactivate() }
-  }, []) // intentionally omit onTick — caller should memoize if needed
+  }, []) // intentionally omit callbacks — callers must memoize
 
   return { connected }
 }

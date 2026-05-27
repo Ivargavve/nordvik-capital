@@ -33,7 +33,7 @@ const POSITION_COL_TIP: Record<string, string> = {
   TICKER:   'Stock ticker symbol.',
   FUND:     'Fund this position belongs to.',
   QTY:      'Number of shares held.',
-  'AVG COST': 'Average purchase price per share — your cost basis.',
+  'AVG COST': 'Average purchase price per share. Your cost basis.',
   CURRENT:  'Current market price per share (mark-to-market).',
   VALUE:    'Mark-to-market value: quantity × current price.',
   'P&L':    'Unrealized profit or loss since purchase:\n(current price − avg cost) × quantity',
@@ -42,7 +42,7 @@ const POSITION_COL_TIP: Record<string, string> = {
 
 const FUND_COL_TIP: Record<string, string> = {
   FUND:       'Fund name.',
-  NAV:        'Net Asset Value — total fund value:\ncash + all equity positions at current prices.',
+  NAV:        'Net Asset Value. Total fund value:\ncash + all equity positions at current prices.',
   'DAILY P&L':'Gain or loss today vs the fund\'s starting AUM.',
   '%':        'Daily P&L as a percentage of starting AUM.',
   CASH:       'Percentage of fund held as cash.\nSome mandates require a minimum cash buffer.',
@@ -62,7 +62,7 @@ export function PortfolioPanel({ funds, positions }: Props) {
         {(['POSITIONS', 'FUNDS'] as Tab[]).map((t) => (
           <Tip key={t} text={t === 'POSITIONS'
             ? 'All individual stock positions across all three funds.'
-            : 'Fund-level overview — NAV, P&L, cash allocation, and mandate compliance per fund.'}>
+            : 'Fund-level overview: NAV, P&L, cash allocation, and mandate compliance per fund.'}>
             <button
               onClick={() => setTab(t)}
               className="px-4 py-2 text-[10px] font-semibold tracking-wider transition-colors"
@@ -82,8 +82,7 @@ export function PortfolioPanel({ funds, positions }: Props) {
           {funds.map((f) => (
             <Tip key={f.id} text={`${FUND_TIP[f.id]}\n\nCompliance: ${COMPLIANCE_TIP[f.compliance]}`}>
               <div className="flex items-center gap-1 cursor-default">
-                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: COMPLIANCE_COLOR[f.compliance] }} />
-                <span className="text-[9px] mono" style={{ color: 'var(--text-muted)' }}>{FUND_LABEL[f.id]}</span>
+                <span className="text-[9px] mono font-semibold" style={{ color: 'var(--text-muted)' }}>{FUND_LABEL[f.id]}</span>
                 <span className="text-[9px] mono" style={{ color: f.pnl >= 0 ? 'var(--color-positive)' : 'var(--color-negative)' }}>
                   {f.pnl >= 0 ? '+' : ''}{(f.pnl / 1000).toFixed(0)}k
                 </span>

@@ -178,6 +178,10 @@
 .status-dot.closed { background-color: var(--color-negative); }
 .status-dot.warn   { background-color: var(--color-warning); }
 
+button, a, [role="button"] {
+  cursor: pointer;
+}
+
 .mono {
   font-family: var(--font-mono);
 }

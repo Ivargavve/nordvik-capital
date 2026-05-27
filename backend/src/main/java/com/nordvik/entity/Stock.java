@@ -56,4 +56,9 @@ public class Stock {
         this.currentPrice = currentPrice;
         this.updatedAt = Instant.now();
     }
+
+    public void resetToStartingPrice() {
+        this.currentPrice = this.startingPrice;
+        this.updatedAt = Instant.now();
+    }
 }

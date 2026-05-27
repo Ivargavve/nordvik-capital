@@ -105,4 +105,14 @@ public class PriceEngine {
     public int getSimulatedMinuteOfDay() {
         return simulatedMinuteOfDay;
     }
+
+    public String getSimTimeStr() {
+        int h = simulatedMinuteOfDay / 60;
+        int m = simulatedMinuteOfDay % 60;
+        return String.format("%02d:%02d", h, m);
+    }
+
+    public void resetClock() {
+        this.simulatedMinuteOfDay = 8 * 60;
+    }
 }

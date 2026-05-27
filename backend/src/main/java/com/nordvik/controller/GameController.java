@@ -1,7 +1,9 @@
 package com.nordvik.controller;
 
+import com.nordvik.engine.PriceEngine;
 import com.nordvik.entity.GameState;
-import com.nordvik.repository.GameStateRepository;
+import com.nordvik.repository.*;
+import com.nordvik.service.FundService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -11,9 +13,21 @@ import org.springframework.web.bind.annotation.*;
 public class GameController {
 
     private final GameStateRepository repo;
+    private final FundService fundService;
+    private final TradeRepository tradeRepo;
+    private final StockRepository stockRepo;
+    private final PriceHistoryRepository priceHistoryRepo;
+    private final PriceEngine priceEngine;
 
-    public GameController(GameStateRepository repo) {
+    public GameController(GameStateRepository repo, FundService fundService, TradeRepository tradeRepo,
+                          StockRepository stockRepo, PriceHistoryRepository priceHistoryRepo,
+                          PriceEngine priceEngine) {
         this.repo = repo;
+        this.fundService = fundService;
+        this.tradeRepo = tradeRepo;
+        this.stockRepo = stockRepo;
+        this.priceHistoryRepo = priceHistoryRepo;
+        this.priceEngine = priceEngine;
     }
 
     @GetMapping("/state")
@@ -28,8 +42,23 @@ public class GameController {
         if (state.getCurrentDay() == 0) {
             state.start();
             repo.save(state);
+            fundService.initFunds();
         }
         return toDto(state);
+    }
+
+    @PostMapping("/reset")
+    public GameStateDto reset() {
+        fundService.resetFunds();
+        tradeRepo.deleteAll();
+        priceHistoryRepo.deleteAll();
+        var stocks = stockRepo.findAll();
+        stocks.forEach(s -> s.resetToStartingPrice());
+        stockRepo.saveAll(stocks);
+        priceEngine.resetClock();
+        repo.deleteAll();
+        GameState fresh = repo.save(GameState.createNew());
+        return toDto(fresh);
     }
 
     @PostMapping("/advance-day")

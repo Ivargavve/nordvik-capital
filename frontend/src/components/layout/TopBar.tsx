@@ -1,6 +1,7 @@
+import { Settings } from 'lucide-react'
 import type { Stock } from '../../types/market'
 import type { MarketPhase } from '../../hooks/useSimulatedClock'
-import { MOCK_SCORE, MOCK_SCORE_LABEL, STARTING_AUM, PLAYER_NAME } from '../../mocks/gameState'
+import { STARTING_AUM, PLAYER_NAME } from '../../mocks/gameState'
 import { Tip } from '../ui/Tip'
 
 interface Props {
@@ -11,6 +12,9 @@ interface Props {
   phase: MarketPhase
   currentDay: number
   totalDays: number
+  scoreTotal: number
+  scoreLabel: string
+  onSettingsClick: () => void
 }
 
 const PHASE_DOT_COLOR: Record<MarketPhase, string> = {
@@ -48,7 +52,7 @@ function Divider() {
   return <div className="w-px h-5 mx-3" style={{ backgroundColor: 'var(--border-subtle)' }} />
 }
 
-export function TopBar({ stocks, latestPrices, totalAum, timeStr, phase, currentDay, totalDays }: Props) {
+export function TopBar({ stocks, latestPrices, totalAum, timeStr, phase, currentDay, totalDays, scoreTotal, scoreLabel, onSettingsClick }: Props) {
   const nrdx30Change = (() => {
     if (stocks.length === 0) return 0
     const totalStarting = stocks.reduce((sum, s) => sum + s.startingPrice, 0)
@@ -98,7 +102,7 @@ export function TopBar({ stocks, latestPrices, totalAum, timeStr, phase, current
         <div className="flex flex-col items-start cursor-default">
           <span className="text-[9px] uppercase tracking-widest" style={{ color: 'var(--text-muted)' }}>Day</span>
           <span className="text-xs font-semibold mono leading-tight" style={{ color: 'var(--text-primary)' }}>
-            {currentDay === 0 ? '— / ' + totalDays : `${currentDay} / ${totalDays}`}
+            {currentDay === 0 ? `0 / ${totalDays}` : `${currentDay} / ${totalDays}`}
           </span>
         </div>
       </Tip>
@@ -110,7 +114,6 @@ export function TopBar({ stocks, latestPrices, totalAum, timeStr, phase, current
         <div className="flex flex-col items-start cursor-default">
           <span className="text-[9px] uppercase tracking-widest" style={{ color: 'var(--text-muted)' }}>Market Time</span>
           <div className="flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: dotColor }} />
             <span className="text-xs font-semibold mono leading-tight" style={{ color: 'var(--text-primary)' }}>{timeStr}</span>
             {phaseBadge && (
               <span className="text-[9px] font-bold mono tracking-wider px-1.5 py-0.5 rounded"
@@ -141,16 +144,16 @@ export function TopBar({ stocks, latestPrices, totalAum, timeStr, phase, current
         <div className="flex flex-col items-start cursor-default">
           <span className="text-[9px] uppercase tracking-widest" style={{ color: 'var(--text-muted)' }}>Today's Score</span>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold mono leading-tight" style={{ color: SCORE_COLOR[MOCK_SCORE_LABEL] }}>
-              {MOCK_SCORE} pts
+            <span className="text-xs font-semibold mono leading-tight" style={{ color: SCORE_COLOR[scoreLabel] ?? 'var(--text-primary)' }}>
+              {scoreTotal} pts
             </span>
             <span className="text-[9px] font-bold mono tracking-wider px-1.5 py-0.5 rounded"
               style={{
                 backgroundColor: 'var(--bg-surface-2)',
-                color: SCORE_COLOR[MOCK_SCORE_LABEL],
-                border: `1px solid ${SCORE_COLOR[MOCK_SCORE_LABEL]}33`,
+                color: SCORE_COLOR[scoreLabel] ?? 'var(--text-primary)',
+                border: `1px solid ${(SCORE_COLOR[scoreLabel] ?? 'var(--text-primary)')}33`,
               }}>
-              {MOCK_SCORE_LABEL}
+              {scoreLabel}
             </span>
           </div>
         </div>
@@ -166,6 +169,18 @@ export function TopBar({ stocks, latestPrices, totalAum, timeStr, phase, current
           <span className="text-sm font-semibold mono" style={{ color: 'var(--text-primary)' }}>{PLAYER_NAME}</span>
         </div>
       </Tip>
+
+      <Divider />
+
+      {/* Settings */}
+      <button
+        onClick={onSettingsClick}
+        className="p-1.5 rounded transition-colors hover:bg-white/5"
+        style={{ color: 'var(--text-muted)' }}
+        title="Settings"
+      >
+        <Settings size={15} />
+      </button>
     </header>
   )
 }
