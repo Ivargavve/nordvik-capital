@@ -8,19 +8,19 @@ interface Props {
 const FUNDS = [
   {
     name: 'Growth Fund',
-    aum: '20,000,000 SEK',
+    aum: '10,000,000 SEK — unlocked from day 1',
     color: 'var(--green-500)',
     rules: ['Min 70% equities', 'Max 15% per stock', 'Max 30% per sector', 'Cannot hold FJRD or HAVN'],
   },
   {
     name: 'Income Fund',
-    aum: '15,000,000 SEK',
+    aum: '+2,000,000 SEK injection — unlocks at 13M AUM',
     color: 'var(--sky-400)',
     rules: ['Max 40% equities', 'Min 20% low-volatility stocks', 'Min 15% cash at all times', 'Cannot hold ARKT'],
   },
   {
     name: 'Balanced Fund',
-    aum: '12,000,000 SEK',
+    aum: '+2,000,000 SEK injection — unlocks at 16M AUM',
     color: 'var(--color-warning)',
     rules: ['40-70% equities', 'Max 20% per stock', 'Max 25% per sector', 'Min 10% cash'],
   },
@@ -80,9 +80,9 @@ export function TutorialModal({ onStart, loading }: Props) {
                   Welcome, CIO.
                 </h2>
                 <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  You are Chief Investment Officer of <span style={{ color: 'var(--green-500)' }}>Nordvik Capital</span>,
-                  an active hedge fund managing <strong style={{ color: 'var(--text-primary)' }}>47,000,000 SEK</strong> across
-                  three funds with strict legal mandates.
+                  You are Chief Investment Officer of <span style={{ color: 'var(--green-500)' }}>Nordvik Capital</span>.
+                  A group of investors has entrusted you with <strong style={{ color: 'var(--text-primary)' }}>10,000,000 SEK</strong>.
+                  Grow it to <strong style={{ color: 'var(--green-400)' }}>20,000,000 SEK</strong> — and you win.
                 </p>
               </div>
 
@@ -92,28 +92,34 @@ export function TutorialModal({ onStart, loading }: Props) {
               >
                 <p className="text-xs font-semibold uppercase tracking-widest mb-2" style={{ color: 'var(--text-muted)' }}>Your mission</p>
                 <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  Over <strong style={{ color: 'var(--text-primary)' }}>30 trading days</strong>, grow your AUM and beat
-                  the <strong style={{ color: 'var(--sky-400)' }}>NRDX30</strong>, the equal-weighted benchmark
-                  index of all 8 stocks in the universe. A passive index just holds everything. You don't.
-                  Your edge comes from active decisions: timing, sector rotation, and exploiting news.
+                  Grow your AUM from <strong style={{ color: 'var(--text-primary)' }}>10M</strong> to{' '}
+                  <strong style={{ color: 'var(--green-400)' }}>20M SEK</strong> — and beat the{' '}
+                  <strong style={{ color: 'var(--sky-400)' }}>NRDX30</strong> benchmark along the way.
+                  You start with 2 stocks and 1 fund. More instruments and capital unlock as your AUM grows.
+                  You have up to <strong style={{ color: 'var(--text-primary)' }}>30 trading days</strong> — but hit 20M early and you win immediately.
                 </p>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-4 gap-3">
                 <div className="rounded-lg p-3 border" style={{ backgroundColor: 'var(--bg-surface-2)', borderColor: 'var(--border-subtle)' }}>
-                  <p className="text-[10px] uppercase tracking-widest mb-1" style={{ color: 'var(--text-muted)' }}>Universe</p>
-                  <p className="text-sm font-semibold mono" style={{ color: 'var(--text-primary)' }}>8 stocks</p>
-                  <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>Nordic sectors</p>
+                  <p className="text-[10px] uppercase tracking-widest mb-1" style={{ color: 'var(--text-muted)' }}>Start</p>
+                  <p className="text-sm font-semibold mono" style={{ color: 'var(--text-primary)' }}>10M SEK</p>
+                  <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>all cash</p>
                 </div>
                 <div className="rounded-lg p-3 border" style={{ backgroundColor: 'var(--bg-surface-2)', borderColor: 'var(--border-subtle)' }}>
-                  <p className="text-[10px] uppercase tracking-widest mb-1" style={{ color: 'var(--text-muted)' }}>Duration</p>
+                  <p className="text-[10px] uppercase tracking-widest mb-1" style={{ color: 'var(--text-muted)' }}>Win at</p>
+                  <p className="text-sm font-semibold mono" style={{ color: 'var(--green-400)' }}>20M SEK</p>
+                  <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>double your AUM</p>
+                </div>
+                <div className="rounded-lg p-3 border" style={{ backgroundColor: 'var(--bg-surface-2)', borderColor: 'var(--border-subtle)' }}>
+                  <p className="text-[10px] uppercase tracking-widest mb-1" style={{ color: 'var(--text-muted)' }}>Max</p>
                   <p className="text-sm font-semibold mono" style={{ color: 'var(--text-primary)' }}>30 days</p>
                   <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>8 min per day</p>
                 </div>
                 <div className="rounded-lg p-3 border" style={{ backgroundColor: 'var(--bg-surface-2)', borderColor: 'var(--border-subtle)' }}>
                   <p className="text-[10px] uppercase tracking-widest mb-1" style={{ color: 'var(--text-muted)' }}>Benchmark</p>
                   <p className="text-sm font-semibold mono" style={{ color: 'var(--sky-400)' }}>NRDX30</p>
-                  <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>Beat it to win</p>
+                  <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>beat it too</p>
                 </div>
               </div>
 
@@ -140,9 +146,9 @@ export function TutorialModal({ onStart, loading }: Props) {
           {page === 'funds' && (
             <div className="flex flex-col gap-4">
               <div>
-                <h2 className="text-lg font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>Your Three Funds</h2>
+                <h2 className="text-lg font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>Your Funds</h2>
                 <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                  Each fund has a legal mandate. Breaching it triggers fines and damages your compliance score.
+                  You start with the Growth Fund. As your AUM grows, investors inject fresh capital and unlock new funds — each with its own legal mandate. Breaching a mandate triggers fines and damages your score.
                 </p>
               </div>
               {FUNDS.map((fund) => (

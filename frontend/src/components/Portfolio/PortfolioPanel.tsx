@@ -22,22 +22,23 @@ const COMPLIANCE_TIP = {
 const FUND_LABEL = { GROWTH: 'GROWTH', INCOME: 'INCOME', BALANCED: 'BALANCED' }
 
 const FUND_TIP: Record<string, string> = {
-  GROWTH:   'Growth Fund (20M SEK starting AUM)\nMin 70% equities\nMax 15% single stock\nMax 30% single sector\nMax 10% cash\nCannot hold FJRD or HAVN',
-  INCOME:   'Income Fund (15M SEK starting AUM)\nMax 40% equities\nMin 20% in low-vol stocks (VKNG, FJRD, HAVN)\nMax 5% high-vol (POLR, ARKT)\nMin 15% cash\nCannot hold ARKT',
-  BALANCED: 'Balanced Fund (12M SEK starting AUM)\n40 to 70% equities\nMax 20% single stock\nMax 25% single sector\nMin 10% cash',
+  GROWTH:   'Growth Fund\nMax 25% single stock\nMax 40% single sector\nCannot hold FJRD or HAVN',
+  INCOME:   'Income Fund — unlocks at 13M AUM\nMax 40% equities\nMin 20% in low-vol stocks (VKNG, FJRD, HAVN)\nMin 15% cash\nCannot hold ARKT',
+  BALANCED: 'Balanced Fund — unlocks at 16M AUM\nMax 70% equities\nMax 20% single stock\nMax 25% single sector',
 }
 
 type Tab = 'POSITIONS' | 'FUNDS'
 
 const POSITION_COL_TIP: Record<string, string> = {
-  TICKER:   'Stock ticker symbol.',
-  FUND:     'Fund this position belongs to.',
-  QTY:      'Number of shares held.',
-  'AVG COST': 'Average purchase price per share. Your cost basis.',
-  CURRENT:  'Current market price per share (mark-to-market).',
-  VALUE:    'Mark-to-market value: quantity × current price.',
-  'P&L':    'Unrealized profit or loss since purchase:\n(current price − avg cost) × quantity',
-  '%':      'P&L as a percentage of your cost basis.',
+  TICKER:    'Stock ticker symbol.',
+  FUND:      'Fund this position belongs to.',
+  QTY:       'Number of shares held.',
+  'AVG COST':'Average purchase price per share. Your cost basis.',
+  CURRENT:   'Current market price per share (mark-to-market).',
+  VALUE:     'Mark-to-market value: quantity × current price.',
+  '% NAV':   'Position value as a % of the fund\'s total NAV.\nGrowth Fund limit: max 25% per stock.\nBalanced Fund limit: max 20% per stock.\nYellow = approaching limit. Red = over limit.',
+  'P&L':     'Unrealized profit or loss since purchase:\n(current price − avg cost) × quantity',
+  'P&L %':   'P&L as a percentage of your cost basis.',
 }
 
 const FUND_COL_TIP: Record<string, string> = {
@@ -95,7 +96,7 @@ export function PortfolioPanel({ funds, positions }: Props) {
       {/* Content */}
       <div className="flex-1 overflow-y-auto">
         {tab === 'POSITIONS' ? (
-          <PositionsTable positions={positions} />
+          <PositionsTable positions={positions} funds={funds} />
         ) : (
           <FundsTable funds={funds} />
         )}
@@ -104,8 +105,11 @@ export function PortfolioPanel({ funds, positions }: Props) {
   )
 }
 
-function PositionsTable({ positions }: { positions: ComputedPosition[] }) {
-  const headers = ['TICKER', 'FUND', 'QTY', 'AVG COST', 'CURRENT', 'VALUE', 'P&L', '%']
+const STOCK_LIMIT: Record<string, number> = { GROWTH: 0.25, BALANCED: 0.20 }
+
+function PositionsTable({ positions, funds }: { positions: ComputedPosition[]; funds: ComputedFund[] }) {
+  const headers = ['TICKER', 'FUND', 'QTY', 'AVG COST', 'CURRENT', 'VALUE', '% NAV', 'P&L', 'P&L %']
+  const navByFund = Object.fromEntries(funds.map(f => [f.id, f.nav]))
   return (
     <table className="w-full text-[11px]" style={{ borderCollapse: 'collapse' }}>
       <thead>
@@ -121,15 +125,23 @@ function PositionsTable({ positions }: { positions: ComputedPosition[] }) {
       </thead>
       <tbody>
         {positions.map((pos, i) => (
-          <PositionRow key={`${pos.fundId}-${pos.ticker}`} pos={pos} dim={i % 2 === 0} />
+          <PositionRow key={`${pos.fundId}-${pos.ticker}`} pos={pos} dim={i % 2 === 0} fundNav={navByFund[pos.fundId] ?? 0} />
         ))}
       </tbody>
     </table>
   )
 }
 
-function PositionRow({ pos, dim }: { pos: ComputedPosition; dim: boolean }) {
+function PositionRow({ pos, dim, fundNav }: { pos: ComputedPosition; dim: boolean; fundNav: number }) {
   const isUp = pos.pnl >= 0
+  const navPct = fundNav > 0 ? (pos.currentValue / fundNav) * 100 : 0
+  const limit = STOCK_LIMIT[pos.fundId]
+  const navPctColor = limit
+    ? navPct / 100 > limit ? 'var(--color-negative)'
+    : navPct / 100 > limit - 0.02 ? 'var(--color-warning)'
+    : 'var(--text-secondary)'
+    : 'var(--text-secondary)'
+
   return (
     <tr style={{ backgroundColor: dim ? 'var(--bg-surface)' : 'var(--bg-surface-2)' }}
       className="hover:brightness-110 transition-all">
@@ -139,6 +151,9 @@ function PositionRow({ pos, dim }: { pos: ComputedPosition; dim: boolean }) {
       <td className="px-3 py-1.5 mono" style={{ color: 'var(--text-muted)' }}>{pos.avgCost.toFixed(2)}</td>
       <td className="px-3 py-1.5 mono" style={{ color: 'var(--text-primary)' }}>{pos.currentPrice.toFixed(2)}</td>
       <td className="px-3 py-1.5 mono" style={{ color: 'var(--text-secondary)' }}>{(pos.currentValue / 1000).toFixed(0)}k</td>
+      <td className="px-3 py-1.5 mono font-semibold" style={{ color: navPctColor }}>
+        {navPct.toFixed(1)}%
+      </td>
       <td className="px-3 py-1.5 mono font-semibold" style={{ color: isUp ? 'var(--color-positive)' : 'var(--color-negative)' }}>
         {isUp ? '+' : ''}{(pos.pnl / 1000).toFixed(1)}k
       </td>

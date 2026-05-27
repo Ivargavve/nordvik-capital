@@ -62,6 +62,10 @@ export interface ApiFund {
   positions: ApiPosition[]
 }
 
+export async function unlockFund(fundId: string): Promise<void> {
+  await fetch(`${BASE}/funds/unlock/${fundId}`, { method: 'POST' })
+}
+
 export async function fetchFunds(): Promise<ApiFund[]> {
   const res = await fetch(`${BASE}/funds`)
   if (!res.ok) throw new Error('Failed to fetch funds')

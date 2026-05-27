@@ -22,7 +22,7 @@ public class PriceEngine {
 
     private static final Logger log = LoggerFactory.getLogger(PriceEngine.class);
 
-    private static final double DRIFT = 0.00005;
+    private static final double DRIFT = 0.00025;
     private static final BigDecimal FLOOR_FACTOR = new BigDecimal("0.20");
     private static final BigDecimal CEILING_FACTOR = new BigDecimal("5.00");
 

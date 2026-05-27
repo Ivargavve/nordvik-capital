@@ -1,12 +1,19 @@
+import { useState } from 'react'
 import type { PriceHistoryPoint, Stock } from '../../types/market'
-import type { TradeIntent } from '../../types/portfolio'
+import type { TradeIntent, FundType } from '../../types/portfolio'
+import { submitTrade, type TradeError } from '../../services/api'
 import { StockChart } from './StockChart'
 import { Tip } from '../ui/Tip'
+
+type QuickState = 'idle' | 'loading' | 'ok' | 'err'
 
 interface Props {
   stock: Stock
   history: PriceHistoryPoint[]
   latestPrice: number | null
+  quickFund: FundType
+  quickQty: number
+  onQuickTradeSuccess: () => void
   onTrade: (intent: TradeIntent) => void
   locked?: boolean
   unlockAt?: number
@@ -50,7 +57,28 @@ function LockIcon() {
   )
 }
 
-export function StockCard({ stock, history, latestPrice, onTrade, locked = false, unlockAt }: Props) {
+export function StockCard({ stock, history, latestPrice, quickFund, quickQty, onQuickTradeSuccess, onTrade, locked = false, unlockAt }: Props) {
+  const [buyState, setBuyState] = useState<QuickState>('idle')
+  const [sellState, setSellState] = useState<QuickState>('idle')
+  const [quickError, setQuickError] = useState<string | null>(null)
+
+  async function quickTrade(direction: 'BUY' | 'SELL') {
+    const setState = direction === 'BUY' ? setBuyState : setSellState
+    setState('loading')
+    setQuickError(null)
+    try {
+      await submitTrade({ fundId: quickFund, ticker: stock.ticker, direction, quantity: quickQty, orderType: 'MARKET' })
+      setState('ok')
+      onQuickTradeSuccess()
+      setTimeout(() => setState('idle'), 1500)
+    } catch (err) {
+      const tradeErr = (err as { tradeError?: TradeError }).tradeError
+      setQuickError(tradeErr ? tradeErr.violations[0] : 'Order rejected')
+      setState('err')
+      setTimeout(() => { setState('idle'); setQuickError(null) }, 3000)
+    }
+  }
+
   const displayPrice = latestPrice ?? stock.currentPrice
   const change = displayPrice - stock.startingPrice
   const changePct = (change / stock.startingPrice) * 100
@@ -136,37 +164,64 @@ export function StockCard({ stock, history, latestPrice, onTrade, locked = false
         <StockChart ticker={stock.ticker} history={history} latestPrice={latestPrice} />
       </div>
 
-      {/* Buy / Sell buttons */}
-      <div className="flex gap-1.5">
-        <Tip text={`Buy ${stock.ticker}, open a long position.\nCommission: 0.15% of notional for market orders.\nLimit orders have no commission until filled.`}>
+      {/* Quick trade row */}
+      <div className="flex gap-1">
+        <Tip text={`Quick buy ${quickQty} shares of ${stock.ticker}\nFund: ${quickFund} · Market order · 0.15% commission\n\nConfigured in the Quick Order bar above the chart grid.`}>
           <button
-            onClick={() => onTrade({ ticker: stock.ticker, direction: 'BUY' })}
+            onClick={() => quickTrade('BUY')}
+            disabled={buyState === 'loading' || buyState === 'ok'}
             className="flex-1 py-1 text-[10px] font-bold mono rounded transition-colors"
             style={{
               backgroundColor: 'var(--color-positive-dim)',
-              color: 'var(--color-positive)',
-              border: '1px solid var(--green-700)',
-              cursor: 'pointer',
+              color: buyState === 'err' ? 'var(--color-negative)' : 'var(--color-positive)',
+              border: `1px solid ${buyState === 'err' ? '#7a1a1c' : 'var(--green-700)'}`,
+              cursor: buyState === 'loading' || buyState === 'ok' ? 'default' : 'pointer',
+              opacity: buyState === 'loading' ? 0.6 : 1,
             }}
           >
-            BUY
+            {buyState === 'loading' ? '···' : buyState === 'ok' ? '✓' : buyState === 'err' ? '✗' : 'BUY'}
           </button>
         </Tip>
-        <Tip text={`Sell ${stock.ticker}, reduce or close a position.\nCommission: 0.15% of notional for market orders.\nLimit orders have no commission until filled.`}>
+
+        <Tip text={`Quick sell ${quickQty} shares of ${stock.ticker}\nFund: ${quickFund} · Market order · 0.15% commission\n\nConfigured in the Quick Order bar above the chart grid.`}>
           <button
-            onClick={() => onTrade({ ticker: stock.ticker, direction: 'SELL' })}
+            onClick={() => quickTrade('SELL')}
+            disabled={sellState === 'loading' || sellState === 'ok'}
             className="flex-1 py-1 text-[10px] font-bold mono rounded transition-colors"
             style={{
               backgroundColor: 'var(--color-negative-dim)',
               color: 'var(--color-negative)',
               border: '1px solid #7a1a1c',
-              cursor: 'pointer',
+              cursor: sellState === 'loading' || sellState === 'ok' ? 'default' : 'pointer',
+              opacity: sellState === 'loading' ? 0.6 : 1,
             }}
           >
-            SELL
+            {sellState === 'loading' ? '···' : sellState === 'ok' ? '✓' : sellState === 'err' ? '✗' : 'SELL'}
+          </button>
+        </Tip>
+
+        <Tip text={`Open full order panel for ${stock.ticker}.\nCustomize quantity, fund, order type, and limit price.`}>
+          <button
+            onClick={() => onTrade({ ticker: stock.ticker, direction: 'BUY' })}
+            className="px-2 py-1 rounded text-[11px] transition-colors"
+            style={{
+              backgroundColor: 'var(--bg-surface-2)',
+              color: 'var(--text-muted)',
+              border: '1px solid var(--border-subtle)',
+              cursor: 'pointer',
+              lineHeight: 1,
+            }}
+          >
+            ≡
           </button>
         </Tip>
       </div>
+
+      {quickError && (
+        <div className="text-[9px] mono truncate" style={{ color: 'var(--color-negative)' }}>
+          {quickError}
+        </div>
+      )}
     </div>
   )
 }

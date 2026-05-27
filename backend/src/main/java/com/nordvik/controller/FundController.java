@@ -3,6 +3,7 @@ package com.nordvik.controller;
 import com.nordvik.entity.*;
 import com.nordvik.service.ComplianceService;
 import com.nordvik.service.FundService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -38,6 +39,18 @@ public class FundController {
                 );
             })
             .toList();
+    }
+
+    @PostMapping("/unlock/{fundId}")
+    public ResponseEntity<Void> unlock(@PathVariable String fundId) {
+        try {
+            FundType type = FundType.valueOf(fundId.toUpperCase());
+            if (type == FundType.GROWTH) return ResponseEntity.badRequest().build();
+            fundService.unlockFund(type);
+            return ResponseEntity.ok().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().build();
+        }
     }
 
     public record PositionDto(String ticker, int quantity, double avgCost) {}

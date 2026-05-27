@@ -124,34 +124,27 @@ public class ComplianceService {
             Map<String, BigDecimal> prices) {
         List<String> violations = new ArrayList<>();
 
+        // Only hard-block on prohibited holdings, insufficient cash/position, and max caps.
+        // Minimum equity/low-vol floors are warnings only — funds start from cash and build up.
         return switch (fundId) {
             case GROWTH -> {
                 if (proposedTicker != null && (proposedTicker.equals("FJRD") || proposedTicker.equals("HAVN")))
                     violations.add("Growth Fund cannot hold FJRD or HAVN");
                 if (qty.containsKey("FJRD") && qty.get("FJRD") > 0) violations.add("Growth Fund cannot hold FJRD");
                 if (qty.containsKey("HAVN") && qty.get("HAVN") > 0) violations.add("Growth Fund cannot hold HAVN");
-                checkPct("equity", equityValue, nav, 0.70, true, violations);
-                checkMaxPerStock(qty, prices, nav, 0.15, violations);
-                checkMaxPerSector(qty, prices, nav, 0.30, violations);
+                checkMaxPerStock(qty, prices, nav, 0.25, violations);
+                checkMaxPerSector(qty, prices, nav, 0.40, violations);
                 yield violations;
             }
             case INCOME -> {
                 if (proposedTicker != null && proposedTicker.equals("ARKT"))
                     violations.add("Income Fund cannot hold ARKT");
                 if (qty.containsKey("ARKT") && qty.get("ARKT") > 0) violations.add("Income Fund cannot hold ARKT");
-                checkPct("equity",  equityValue, nav, 0.40, false, violations);
-                checkPct("cash",    cash,        nav, 0.15, true,  violations);
-                BigDecimal lowVolValue = qty.entrySet().stream()
-                    .filter(e -> LOW_VOL_TICKERS.contains(e.getKey()))
-                    .map(e -> prices.getOrDefault(e.getKey(), BigDecimal.ZERO).multiply(BigDecimal.valueOf(e.getValue())))
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-                checkPct("low-vol", lowVolValue, nav, 0.20, true, violations);
+                checkPct("equity", equityValue, nav, 0.40, false, violations);
                 yield violations;
             }
             case BALANCED -> {
-                checkPct("equity", equityValue, nav, 0.40, true,  violations);
                 checkPct("equity", equityValue, nav, 0.70, false, violations);
-                checkPct("cash",   cash,        nav, 0.10, true,  violations);
                 checkMaxPerStock(qty, prices, nav, 0.20, violations);
                 checkMaxPerSector(qty, prices, nav, 0.25, violations);
                 yield violations;
@@ -166,9 +159,8 @@ public class ComplianceService {
 
         return switch (fundId) {
             case GROWTH -> {
-                checkPctWarning("equity", equityValue, nav, 0.70, true, warnings);
-                checkMaxPerStockWarning(qty, prices, nav, 0.15, warnings);
-                checkMaxPerSectorWarning(qty, prices, nav, 0.30, warnings);
+                checkMaxPerStockWarning(qty, prices, nav, 0.25, warnings);
+                checkMaxPerSectorWarning(qty, prices, nav, 0.40, warnings);
                 yield warnings;
             }
             case INCOME -> {
