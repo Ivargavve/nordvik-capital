@@ -4,6 +4,8 @@ Browser-based hedge fund trading simulation. You are CIO of **Nordvik Capital**,
 
 Built to develop Spring Boot experience and real finance intuition. Every mechanic mirrors a real back-office or portfolio management concept.
 
+![Nordvik Capital trading terminal](docs/screenshot.png)
+
 ---
 
 ## What and Why
