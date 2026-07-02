@@ -1,4 +1,4 @@
-import { WIN_AUM } from '../mocks/gameState'
+import { WIN_AUM } from '../constants/game'
 
 interface Props {
   totalAum: number

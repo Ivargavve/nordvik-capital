@@ -1,7 +1,7 @@
 import { Settings } from 'lucide-react'
 import type { Stock } from '../../types/market'
 import type { MarketPhase } from '../../hooks/useSimulatedClock'
-import { STARTING_AUM, PLAYER_NAME } from '../../mocks/gameState'
+import { STARTING_AUM, PLAYER_NAME } from '../../constants/game'
 import { Tip } from '../ui/Tip'
 
 interface Props {

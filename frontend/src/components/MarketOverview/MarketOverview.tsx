@@ -1,6 +1,6 @@
 import type { PriceHistoryPoint, Stock } from '../../types/market'
 import type { TradeIntent, FundType } from '../../types/portfolio'
-import { UNLOCK_THRESHOLDS } from '../../mocks/gameState'
+import { UNLOCK_THRESHOLDS } from '../../constants/game'
 import { StockCard } from './StockCard'
 
 interface Props {
